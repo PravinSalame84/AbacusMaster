@@ -2,6 +2,7 @@ import {useState,useEffect,useRef} from 'react';
 import Multiplayer from './Multiplayer.jsx';
 import {lazy,Suspense} from 'react';
 const Competitions=lazy(()=>import('./Competition.jsx'));
+const Worksheets=lazy(()=>import('./Worksheets.jsx'));
 const THEME='abacus-theme';
 function useTheme(){const [t,setT]=useState(()=>{try{return localStorage.getItem(THEME)||'system'}catch{return 'system'}});
  useEffect(()=>{if(t==='system')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t;try{localStorage.setItem(THEME,t)}catch{}},[t]);
@@ -118,9 +119,9 @@ function Progress({hist,clear}){
 export default function App(){
  const [tab,setTab]=useState('contest'),[theme,cycle]=useTheme(),[level,setLevel]=useState(LEVELS[0]),[hist,setHist]=useState(loadHistory),[res,setRes]=useState(null);
  const done=r=>{const h=[...hist,r];setHist(h);saveHistory(h);setRes(r);setTab('result')};
- const tabs=[['contest','Competitions'],['learn','Learn'],['practice','Practice'],['exam','Abacus exam'],['compete','Live race'],['progress','Progress']];
+ const tabs=[['contest','Competitions'],['sheets','Worksheets'],['learn','Learn'],['practice','Practice'],['exam','Abacus exam'],['compete','Live race'],['progress','Progress']];
  return(<><header><h1><span className="logo" aria-hidden="true">◉</span> Abacus Master</h1><button className="theme" onClick={cycle} aria-label={`Theme: ${theme}. Change theme`} title={`Theme: ${theme}`}>{theme==='dark'?'☾':theme==='light'?'☀':'◐'}</button><nav aria-label="Main">{tabs.map(([k,n])=>(<button key={k} className={tab===k?'on':''} aria-current={tab===k?'page':undefined} onClick={()=>{setTab(k);setRes(null)}}>{n}</button>))}</nav></header>
-  <main>{tab==='contest'&&<Suspense fallback={<p className="muted">Loading…</p>}><Competitions/></Suspense>}{tab==='learn'&&<Learn/>}{tab==='practice'&&<Practice level={level} setLevel={setLevel}/>}
+  <main>{tab==='sheets'&&<Suspense fallback={<p className="muted">Loading…</p>}><Worksheets/></Suspense>}{tab==='contest'&&<Suspense fallback={<p className="muted">Loading…</p>}><Competitions/></Suspense>}{tab==='learn'&&<Learn/>}{tab==='practice'&&<Practice level={level} setLevel={setLevel}/>}
   {tab==='exam'&&<Exam key={hist.length} level={level} setLevel={setLevel} onDone={done}/>}
   {tab==='compete'&&<Multiplayer level={level} setLevel={setLevel}/>}
   {tab==='result'&&res&&<Result r={res} again={()=>setTab('exam')}/>}
